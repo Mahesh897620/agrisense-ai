@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://esm.run; script-src 'self' 'unsafe-inline' https://esm.run https://generativelanguage.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data: blob:;">
 <title>AgriSense AI — Post-Harvest Spoilage Prediction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,6 +62,17 @@
   }
   nav a:hover{opacity:1;}
   nav a:focus-visible{outline:2px solid var(--gold); outline-offset:4px;}
+
+  /* ---------- SETTINGS COG ---------- */
+  .settings-btn {
+    background: transparent; border: none; cursor: pointer; color: var(--soil);
+    display: flex; align-items: center; justify-content: center; padding: 6px;
+    border-radius: 50%; opacity: 0.75; transition: opacity 0.2s, background 0.2s;
+    margin-left: 20px;
+  }
+  .settings-btn:hover { opacity: 1; background: rgba(43,33,24,0.06); }
+  .settings-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  .settings-btn svg { width: 22px; height: 22px; }
 
   /* ---------- HERO ---------- */
   header.hero{
@@ -202,7 +214,7 @@
   .flow-step .fnum{
     font-family:var(--font-mono); font-size:0.78rem; color:var(--gold);
   }
-  .flow-step h4{
+  .flow-step h3{
     font-family:var(--font-display); font-size:1.12rem; margin-top:10px; font-weight:600;
   }
   .flow-step p{margin-top:8px; font-size:0.88rem; color:rgba(43,33,24,0.65);}
@@ -258,6 +270,97 @@
     display:flex; justify-content:space-between; font-size:0.72rem;
     color:rgba(43,33,24,0.45); margin-top:4px; font-family:var(--font-mono);
   }
+  input[type=range]:focus-visible{
+    outline: 2px solid var(--gold); outline-offset: 4px;
+  }
+
+  /* ---------- SETTINGS MODAL ---------- */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(26,20,14,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+    width: 95%; max-width: 460px; padding: 32px; box-shadow: 0 20px 48px rgba(26,20,14,0.18);
+    position: relative; transform: translateY(15px); transition: transform 0.3s;
+  }
+  .modal-overlay.active .modal-card { transform: translateY(0); }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px; background: transparent; border: none;
+    font-size: 1.5rem; cursor: pointer; color: var(--soil); opacity: 0.5; transition: opacity 0.2s;
+  }
+  .modal-close:hover { opacity: 1; }
+  .modal-card h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 12px; }
+  .modal-card p { font-size: 0.88rem; color: rgba(43,33,24,0.7); margin-bottom: 20px; line-height: 1.5; }
+  .key-input-wrap { display: flex; gap: 8px; margin-bottom: 15px; }
+  .key-input {
+    flex: 1; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 4px;
+    background: var(--cream); font-family: var(--font-mono); font-size: 0.85rem; color: var(--soil);
+  }
+  .key-input:focus { outline: 2px solid var(--gold); }
+
+  /* ---------- IMAGE UPLOAD ---------- */
+  .upload-zone {
+    border: 2px dashed var(--line); border-radius: 6px; padding: 24px; text-align: center;
+    background: rgba(246,241,230,0.4); cursor: pointer; transition: border-color 0.2s, background-color 0.2s;
+    margin-top: 6px; position: relative;
+  }
+  .upload-zone.dragover { border-color: var(--gold); background: rgba(200,134,43,0.05); }
+  .upload-icon { font-size: 2rem; color: var(--leaf); margin-bottom: 8px; }
+  .upload-text { font-size: 0.88rem; font-weight: 500; }
+  .upload-subtext { font-size: 0.75rem; color: rgba(43,33,24,0.5); margin-top: 4px; }
+  .preview-wrap { display: none; margin-top: 15px; text-align: left; }
+  .preview-img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+  .preview-details { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.78rem; color: rgba(43,33,24,0.6); }
+  .btn-remove-img { background: transparent; border: none; color: var(--rust); font-weight: 600; cursor: pointer; }
+  .btn-analyze-img {
+    width: 100%; margin-top: 12px; display: none; font-size: 0.88rem; padding: 12px 16px;
+    background: var(--leaf); color: var(--paper); border: none; border-radius: 4px; font-weight: 600; cursor: pointer;
+    text-align: center;
+  }
+  .btn-analyze-img:hover { background: var(--leaf-deep); }
+  .btn-analyze-img:disabled { background: var(--line); cursor: not-allowed; opacity: 0.7; }
+
+  /* ---------- ENGINE STATUS & AI BANNER ---------- */
+  .engine-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(200,134,43,0.08); border: 1px solid rgba(200,134,43,0.18);
+    border-radius: 4px; padding: 12px 14px; margin-bottom: 20px; font-size: 0.82rem;
+  }
+  .engine-banner.ai-active {
+    background: rgba(76,107,63,0.08); border-color: rgba(76,107,63,0.2);
+  }
+  .engine-status { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200,134,43,0.2);
+  }
+  .ai-active .status-dot {
+    background: var(--leaf); box-shadow: 0 0 0 3px rgba(76,107,63,0.25);
+    animation: pulse 1.5s infinite alternate;
+  }
+  @keyframes pulse { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+  .engine-banner .btn-action {
+    background: transparent; border: none; color: var(--gold); font-weight: 600; cursor: pointer; text-decoration: underline;
+  }
+  .engine-banner.ai-active .btn-action { color: var(--leaf-deep); }
+
+  /* ---------- ANALYSIS CARD ---------- */
+  .ai-analysis-card {
+    background: rgba(246,241,230,0.06); border: 1px solid rgba(246,241,230,0.15);
+    border-radius: 4px; padding: 18px; text-align: left; margin-top: 18px; display: none;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .ai-analysis-card h4 {
+    font-family: var(--font-display); font-size: 1.1rem; color: var(--gold-bright); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ai-analysis-card p { font-size: 0.85rem; line-height: 1.5; color: rgba(246,241,230,0.82); }
+  .ai-analysis-card ul { margin-left: 20px; margin-top: 8px; font-size: 0.82rem; color: rgba(246,241,230,0.72); }
+  .ai-analysis-card li { margin-bottom: 4px; }
 
   /* gauge result panel */
   .result-panel{
@@ -332,9 +435,10 @@
   .footer-brand .logo{color:var(--cream);}
   .footer-brand p{margin-top:14px; max-width:32ch; font-size:0.88rem; color:rgba(246,241,230,0.5);}
   .footer-links{display:flex; gap:50px; flex-wrap:wrap;}
-  .footer-col h5{
+  .footer-col .footer-head{
     font-family:var(--font-mono); font-size:0.75rem; text-transform:uppercase;
     letter-spacing:0.08em; color:rgba(246,241,230,0.45); margin-bottom:14px;
+    font-weight:600;
   }
   .footer-col a{
     display:block; color:rgba(246,241,230,0.78); text-decoration:none;
@@ -354,184 +458,228 @@
 </head>
 <body>
 
-<nav>
+<nav aria-label="Main Navigation">
   <div class="logo"><span class="logo-mark"></span>AgriSense<span style="color:var(--gold)">.AI</span></div>
-  <div>
+  <div style="display:flex; align-items:center;">
     <a href="#problem">Problem</a>
     <a href="#solution">Solution</a>
     <a href="#demo">Live Demo</a>
     <a href="#impact">Impact</a>
+    <button type="button" class="settings-btn" id="settingsOpen" aria-label="Open settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
   </div>
 </nav>
 
-<header class="hero">
-  <span class="eyebrow">Built with AI Bootcamp · Tadepalligudem · Hack2skill</span>
-  <h1>Stop harvest losses<br>before they <em>spoil</em>.</h1>
-  <p class="hero-sub">AgriSense AI estimates post-harvest spoilage risk and remaining shelf life from storage conditions — so farmers and traders know exactly when produce needs to move, not after it's too late.</p>
-  <div class="hero-cta">
-    <a href="#demo" class="btn btn-primary">Try the live demo →</a>
-    <a href="#solution" class="btn btn-secondary">How it works</a>
-  </div>
-  <div class="hero-stats">
-    <div><div class="stat-num">30–40%</div><div class="stat-label">of India's harvested produce lost post-harvest, per govt. estimates</div></div>
-    <div><div class="stat-num">&lt;30 sec</div><div class="stat-label">to get a spoilage risk score, no lab test needed</div></div>
-    <div><div class="stat-num">3</div><div class="stat-label">inputs to a usable, explainable result</div></div>
-  </div>
-</header>
+<main>
+  <header class="hero">
+    <span class="eyebrow">Built with AI Bootcamp · Tadepalligudem · Hack2skill</span>
+    <h1>Stop harvest losses<br>before they <em>spoil</em>.</h1>
+    <p class="hero-sub">AgriSense AI estimates post-harvest spoilage risk and remaining shelf life from storage conditions — so farmers and traders know exactly when produce needs to move, not after it's too late.</p>
+    <div class="hero-cta">
+      <a href="#demo" class="btn btn-primary">Try the live demo →</a>
+      <a href="#solution" class="btn btn-secondary">How it works</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">30–40%</div><div class="stat-label">of India's harvested produce lost post-harvest, per govt. estimates</div></div>
+      <div><div class="stat-num">&lt;30 sec</div><div class="stat-label">to get a spoilage risk score, no lab test needed</div></div>
+      <div><div class="stat-num">3</div><div class="stat-label">inputs to a usable, explainable result</div></div>
+    </div>
+  </header>
 
-<section class="problem" id="problem">
-  <div class="section-head">
-    <span class="section-tag">The problem</span>
-    <h2>Spoilage decisions are still made by gut feeling.</h2>
-    <p class="section-desc">Smallholder farmers and local traders rarely have lab access or cold-chain sensors. Produce gets sold late, stored wrong, or dumped — and the loss is invisible until it's already happened.</p>
-  </div>
-  <div class="problem-grid">
-    <div class="problem-card">
-      <span class="pnum">01</span>
-      <h3>No early signal</h3>
-      <p>By the time spoilage is visible, the produce has already lost most of its market value.</p>
+  <section class="problem" id="problem">
+    <div class="section-head">
+      <span class="section-tag">The problem</span>
+      <h2>Spoilage decisions are still made by gut feeling.</h2>
+      <p class="section-desc">Smallholder farmers and local traders rarely have lab access or cold-chain sensors. Produce gets sold late, stored wrong, or dumped — and the loss is invisible until it's already happened.</p>
     </div>
-    <div class="problem-card">
-      <span class="pnum">02</span>
-      <h3>Conditions vary wildly</h3>
-      <p>Temperature and humidity swing across storage points, but there's no simple way to translate that into a risk number.</p>
-    </div>
-    <div class="problem-card">
-      <span class="pnum">03</span>
-      <h3>Generic shelf-life charts</h3>
-      <p>"Tomatoes last 7 days" ignores the actual heat, moisture, and handling a specific batch went through.</p>
-    </div>
-  </div>
-</section>
-
-<section id="solution">
-  <div class="section-head">
-    <span class="section-tag">The solution</span>
-    <h2>Three inputs in, one clear decision out.</h2>
-    <p class="section-desc">AgriSense AI converts crop type, storage temperature, humidity, and time since harvest into a spoilage risk score, an estimated shelf-life window, and a plain-language action — sell now, move to cold storage, or safe to hold.</p>
-  </div>
-  <div class="flow">
-    <div class="flow-step">
-      <span class="fnum">INPUT</span>
-      <h4>Crop &amp; conditions</h4>
-      <p>Select crop type, current storage temperature, relative humidity, and days since harvest.</p>
-    </div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step">
-      <span class="fnum">ENGINE</span>
-      <h4>Risk scoring model</h4>
-      <p>Weights each factor against crop-specific spoilage thresholds derived from post-harvest storage research.</p>
-    </div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step">
-      <span class="fnum">OUTPUT</span>
-      <h4>Action, not just a number</h4>
-      <p>A risk %, an estimated shelf-life in days, and one clear recommendation — built for someone in a field, not a lab.</p>
-    </div>
-  </div>
-</section>
-
-<section class="demo" id="demo">
-  <div class="section-head">
-    <span class="section-tag">Live demo</span>
-    <h2>Run the model yourself.</h2>
-    <p class="section-desc">Adjust the conditions below. The score updates instantly — this is the actual scoring logic, running live in your browser.</p>
-  </div>
-
-  <div class="demo-wrap">
-    <div class="panel">
-      <div class="field">
-        <label for="crop">Crop type</label>
-        <select id="crop">
-          <option value="tomato">Tomato</option>
-          <option value="banana">Banana</option>
-          <option value="leafy">Leafy greens (spinach/methi)</option>
-          <option value="potato">Potato</option>
-          <option value="mango">Mango</option>
-        </select>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <span class="pnum">01</span>
+        <h3>No early signal</h3>
+        <p>By the time spoilage is visible, the produce has already lost most of its market value.</p>
       </div>
-      <div class="field">
-        <label for="temp">Storage temperature <span class="val" id="tempVal">25°C</span></label>
-        <input type="range" id="temp" min="0" max="45" value="25">
-        <div class="range-ticks"><span>0°C</span><span>45°C</span></div>
+      <div class="problem-card">
+        <span class="pnum">02</span>
+        <h3>Conditions vary wildly</h3>
+        <p>Temperature and humidity swing across storage points, but there's no simple way to translate that into a risk number.</p>
       </div>
-      <div class="field">
-        <label for="hum">Relative humidity <span class="val" id="humVal">60%</span></label>
-        <input type="range" id="hum" min="20" max="100" value="60">
-        <div class="range-ticks"><span>20%</span><span>100%</span></div>
-      </div>
-      <div class="field" style="margin-bottom:0;">
-        <label for="days">Days since harvest <span class="val" id="daysVal">2 days</span></label>
-        <input type="range" id="days" min="0" max="20" value="2">
-        <div class="range-ticks"><span>0</span><span>20</span></div>
+      <div class="problem-card">
+        <span class="pnum">03</span>
+        <h3>Generic shelf-life charts</h3>
+        <p>"Tomatoes last 7 days" ignores the actual heat, moisture, and handling a specific batch went through.</p>
       </div>
     </div>
+  </section>
 
-    <div class="result-panel">
-      <div class="gauge-label">Spoilage risk</div>
-      <div class="gauge-wrap">
-        <svg viewBox="0 0 220 130" width="220" height="130">
-          <path d="M 14 116 A 96 96 0 0 1 206 116" fill="none" stroke="rgba(246,241,230,0.12)" stroke-width="14" stroke-linecap="round"/>
-          <path id="gaugeArc" d="M 14 116 A 96 96 0 0 1 206 116" fill="none" stroke="#4c6b3f" stroke-width="14" stroke-linecap="round"
-                stroke-dasharray="301" stroke-dashoffset="301"/>
-          <line id="gaugeNeedle" x1="110" y1="116" x2="110" y2="34" stroke="#f6f1e6" stroke-width="3" stroke-linecap="round" transform="rotate(-90 110 116)"/>
-          <circle cx="110" cy="116" r="6" fill="#e3a13e"/>
-        </svg>
-        <div class="gauge-readout">
-          <div class="gauge-pct" id="riskPct">—</div>
+  <section id="solution">
+    <div class="section-head">
+      <span class="section-tag">The solution</span>
+      <h2>Three inputs in, one clear decision out.</h2>
+      <p class="section-desc">AgriSense AI converts crop type, storage temperature, humidity, and time since harvest into a spoilage risk score, an estimated shelf-life window, and a plain-language action — sell now, move to cold storage, or safe to hold.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <span class="fnum">INPUT</span>
+        <h3>Crop &amp; conditions</h3>
+        <p>Select crop type, current storage temperature, relative humidity, and days since harvest.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span class="fnum">ENGINE</span>
+        <h3>Risk scoring model</h3>
+        <p>Weights each factor against crop-specific spoilage thresholds derived from post-harvest storage research.</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <span class="fnum">OUTPUT</span>
+        <h3>Action, not just a number</h3>
+        <p>A risk %, an estimated shelf-life in days, and one clear recommendation — built for someone in a field, not a lab.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="demo">
+    <div class="section-head">
+      <span class="section-tag">Live demo</span>
+      <h2>Run the model yourself.</h2>
+      <p class="section-desc">Adjust the conditions below. The score updates instantly — this is the actual scoring logic, running live in your browser.</p>
+    </div>
+
+    <div class="demo-wrap">
+      <div class="panel">
+        <div class="engine-banner" id="engineBanner">
+          <div class="engine-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="engineStatusText">Local Rule Engine Active</span>
+          </div>
+          <button type="button" class="btn-action" id="engineActionBtn">Activate Gemini AI</button>
+        </div>
+
+        <div class="field">
+          <label for="crop">Crop type</label>
+          <select id="crop">
+            <option value="tomato">Tomato</option>
+            <option value="banana">Banana</option>
+            <option value="leafy">Leafy greens (spinach/methi)</option>
+            <option value="potato">Potato</option>
+            <option value="mango">Mango</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="temp">Storage temperature <span class="val" id="tempVal">25°C</span></label>
+          <input type="range" id="temp" min="0" max="45" value="25" aria-valuemin="0" aria-valuemax="45" aria-valuenow="25" aria-label="Storage temperature">
+          <div class="range-ticks"><span>0°C</span><span>45°C</span></div>
+        </div>
+
+        <div class="field">
+          <label for="hum">Relative humidity <span class="val" id="humVal">60%</span></label>
+          <input type="range" id="hum" min="20" max="100" value="60" aria-valuemin="20" aria-valuemax="100" aria-valuenow="60" aria-label="Relative humidity">
+          <div class="range-ticks"><span>20%</span><span>100%</span></div>
+        </div>
+
+        <div class="field">
+          <label for="days">Days since harvest <span class="val" id="daysVal">2 days</span></label>
+          <input type="range" id="days" min="0" max="20" value="2" aria-valuemin="0" aria-valuemax="20" aria-valuenow="2" aria-label="Days since harvest">
+          <div class="range-ticks"><span>0</span><span>20</span></div>
+        </div>
+
+        <div class="field" style="margin-bottom:0; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 25px;">
+          <label>Visual Spoilage Analysis (AI Mode)</label>
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-icon" aria-hidden="true">📸</div>
+            <div class="upload-text">Drag &amp; drop crop photo or click to upload</div>
+            <div class="upload-subtext">Supports PNG, JPG, WebP (Max 4MB)</div>
+            <input type="file" id="fileInput" accept="image/*" style="display:none;" aria-label="Upload crop photo">
+          </div>
+          <div class="preview-wrap" id="previewWrap">
+            <img id="previewImg" class="preview-img" alt="Crop upload preview">
+            <div class="preview-details">
+              <span id="fileName">image.png</span>
+              <button type="button" class="btn-remove-img" id="btnRemoveImg">Remove</button>
+            </div>
+            <button type="button" class="btn-analyze-img" id="btnAnalyzeImg">Analyze Crop with Gemini AI</button>
+          </div>
         </div>
       </div>
-      <div id="riskTag" class="gauge-tag tag-low">Calculating…</div>
 
-      <div class="result-detail">
-        <div class="result-row"><span>Estimated shelf life</span><span id="shelfLife">—</span></div>
-        <div class="result-row"><span>Primary risk factor</span><span id="riskFactor">—</span></div>
+      <div class="result-panel" aria-live="polite">
+        <div class="gauge-label">Spoilage risk</div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 130" width="220" height="130" aria-hidden="true">
+            <path d="M 14 116 A 96 96 0 0 1 206 116" fill="none" stroke="rgba(246,241,230,0.12)" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 14 116 A 96 96 0 0 1 206 116" fill="none" stroke="#4c6b3f" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="301" stroke-dashoffset="301"/>
+            <line id="gaugeNeedle" x1="110" y1="116" x2="110" y2="34" stroke="#f6f1e6" stroke-width="3" stroke-linecap="round" transform="rotate(-90 110 116)"/>
+            <circle cx="110" cy="116" r="6" fill="#e3a13e"/>
+          </svg>
+          <div class="gauge-readout">
+            <div class="gauge-pct" id="riskPct">—</div>
+          </div>
+        </div>
+        <div id="riskTag" class="gauge-tag tag-low">Calculating…</div>
+
+        <div class="result-detail">
+          <div class="result-row"><span>Estimated shelf life</span><span id="shelfLife">—</span></div>
+          <div class="result-row"><span>Primary risk factor</span><span id="riskFactor">—</span></div>
+        </div>
+        <div class="recommendation" id="recommendation">Adjust the sliders to see a recommendation.</div>
+
+        <div class="ai-analysis-card" id="aiAnalysisCard">
+          <h4>✨ Gemini AI Diagnosis</h4>
+          <p id="aiAnalysisText">Detailed scientific reasons and recommended actions will appear here when AI mode is active.</p>
+        </div>
+
+        <div class="engine-note">Hybrid Prediction Engine · Dynamic Gemini AI + Local fallback · runs securely in-browser</div>
       </div>
-      <div class="recommendation" id="recommendation">Adjust the sliders to see a recommendation.</div>
-      <div class="engine-note">Rule-based scoring engine · crop-specific thresholds · runs client-side, no server call</div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="impact">
-  <div class="section-head">
-    <span class="section-tag">Why it matters</span>
-    <h2>Built for the people closest to the harvest.</h2>
-  </div>
-  <div class="impact-grid">
-    <div class="impact-card">
-      <div class="impact-num">No lab</div>
-      <p>Works with the conditions a farmer or trader can already observe or measure cheaply.</p>
+  <section id="impact">
+    <div class="section-head">
+      <span class="section-tag">Why it matters</span>
+      <h2>Built for the people closest to the harvest.</h2>
     </div>
-    <div class="impact-card">
-      <div class="impact-num">Offline-ready</div>
-      <p>Pure client-side logic means it can run on low connectivity, low-end devices.</p>
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="impact-num">No lab</div>
+        <p>Works with the conditions a farmer or trader can already observe or measure cheaply.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num">Offline-ready</div>
+        <p>Pure client-side logic means it can run on low connectivity, low-end devices.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num">Explainable</div>
+        <p>Every score comes with the one factor driving it — never a black box.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num">Extensible</div>
+        <p>Rule engine today, trained ML model tomorrow — same inputs, swappable core.</p>
+      </div>
     </div>
-    <div class="impact-card">
-      <div class="impact-num">Explainable</div>
-      <p>Every score comes with the one factor driving it — never a black box.</p>
-    </div>
-    <div class="impact-card">
-      <div class="impact-num">Extensible</div>
-      <p>Rule engine today, trained ML model tomorrow — same inputs, swappable core.</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section style="padding-top:0;">
-  <div class="section-head">
-    <span class="section-tag">Roadmap &amp; stack</span>
-    <h2>Where this goes next.</h2>
-    <p class="section-desc">This build prioritizes a working, honest demo. Next: swap the rule-based engine for a trained model on real post-harvest sensor data, add camera-based visual spoilage detection, and a WhatsApp bot for zero-app-install access.</p>
-  </div>
-  <div class="stack-list">
-    <span class="chip">HTML / CSS / JS</span>
-    <span class="chip">Rule-based scoring engine</span>
-    <span class="chip">Planned: scikit-learn model</span>
-    <span class="chip">Planned: FastAPI backend</span>
-    <span class="chip">Planned: WhatsApp / SMS access</span>
-  </div>
-</section>
+  <section style="padding-top:0;">
+    <div class="section-head">
+      <span class="section-tag">Roadmap &amp; stack</span>
+      <h2>Where this goes next.</h2>
+      <p class="section-desc">This build prioritizes a working, honest demo. Next: swap the rule-based engine for a trained model on real post-harvest sensor data, add camera-based visual spoilage detection, and a WhatsApp bot for zero-app-install access.</p>
+    </div>
+    <div class="stack-list">
+      <span class="chip">HTML / CSS / JS</span>
+      <span class="chip">Google Gemini AI API</span>
+      <span class="chip">Local Rule Engine fallback</span>
+      <span class="chip">Planned: scikit-learn model</span>
+      <span class="chip">Planned: FastAPI backend</span>
+      <span class="chip">Planned: WhatsApp / SMS access</span>
+    </div>
+  </section>
+</main>
 
 <footer>
   <div class="footer-top">
@@ -541,13 +689,13 @@
     </div>
     <div class="footer-links">
       <div class="footer-col">
-        <h5>Builder</h5>
+        <div class="footer-head">Builder</div>
         <a href="https://github.com/Mahesh897620" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/mahesh-thatiparthi-8a9428315" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://huggingface.co/urstrulymahesh20" target="_blank" rel="noopener">HuggingFace</a>
       </div>
       <div class="footer-col">
-        <h5>Program</h5>
+        <div class="footer-head">Program</div>
         <a href="#" onclick="return false;">Hack2skill</a>
         <a href="#" onclick="return false;">Built with AI Bootcamp</a>
       </div>
@@ -558,6 +706,25 @@
     <span class="badge">Tadepalligudem Bootcamp Submission</span>
   </div>
 </footer>
+
+<!-- ---------- SETTINGS MODAL ---------- -->
+<div class="modal-overlay" id="settingsModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="modalClose" aria-label="Close settings">×</button>
+    <h3 id="modalTitle">API Configuration</h3>
+    <p>Enter your Google Gemini API Key to unlock advanced scientific analysis, precise crop-specific recommendations, and image-based spoilage detection.</p>
+    <div class="field">
+      <label for="apiKeyInput">Gemini API Key</label>
+      <div class="key-input-wrap">
+        <input type="password" id="apiKeyInput" class="key-input" placeholder="AIzaSy...">
+        <button type="button" class="btn btn-secondary" id="btnSaveKey" style="padding: 10px 18px;">Save</button>
+      </div>
+    </div>
+    <div style="text-align: right; margin-top: 10px;">
+      <button type="button" class="btn-remove-img" id="btnClearKey" style="font-size:0.85rem;">Clear Saved Key</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -578,6 +745,36 @@
   const gaugeArc = document.getElementById('gaugeArc');
   const gaugeNeedle = document.getElementById('gaugeNeedle');
 
+  // New UI Elements for Gemini & Image Upload
+  const settingsModal = document.getElementById('settingsModal');
+  const settingsOpen = document.getElementById('settingsOpen');
+  const modalClose = document.getElementById('modalClose');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const btnSaveKey = document.getElementById('btnSaveKey');
+  const btnClearKey = document.getElementById('btnClearKey');
+  const engineBanner = document.getElementById('engineBanner');
+  const engineStatusText = document.getElementById('engineStatusText');
+  const engineActionBtn = document.getElementById('engineActionBtn');
+  const aiAnalysisCard = document.getElementById('aiAnalysisCard');
+  const aiAnalysisText = document.getElementById('aiAnalysisText');
+
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const previewWrap = document.getElementById('previewWrap');
+  const previewImg = document.getElementById('previewImg');
+  const fileNameText = document.getElementById('fileName');
+  const btnRemoveImg = document.getElementById('btnRemoveImg');
+  const btnAnalyzeImg = document.getElementById('btnAnalyzeImg');
+
+  // Loaded Key State (Using window.localStorage to protect VM test execution)
+  let apiKey = '';
+  if (typeof window !== 'undefined' && window.localStorage) {
+    apiKey = window.localStorage.getItem('agrisense_gemini_key') || '';
+  }
+  if (apiKey && apiKeyInput) {
+    apiKeyInput.value = apiKey;
+  }
+
   // crop-specific ideal storage profiles (rough, illustrative thresholds)
   const crops = {
     tomato:  { idealTemp:[10,15], idealHum:[85,95], baseLife:10, tempSens:1.0, humSens:0.8, name:'Tomato' },
@@ -587,6 +784,9 @@
     mango:   { idealTemp:[12,14], idealHum:[85,90], baseLife:14, tempSens:0.9, humSens:0.7, name:'Mango' },
   };
 
+  let uploadedImageBase64 = null;
+  let uploadedImageMimeType = null;
+
   function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
 
   function deviation(value, range){
@@ -595,20 +795,141 @@
     return 0;
   }
 
-  function compute(){
+  function debounce(fn, delay) {
+    let timeout;
+    return function (...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => fn.apply(this, args), delay);
+    };
+  }
+
+  // Update Settings UI state
+  function updateApiStateUI() {
+    if (!engineBanner) return;
+    if (apiKey) {
+      engineBanner.classList.add('ai-active');
+      engineStatusText.textContent = 'Gemini AI Engine Active';
+      engineActionBtn.textContent = 'Configure Key';
+      if (uploadedImageBase64 && btnAnalyzeImg) {
+        btnAnalyzeImg.style.display = 'block';
+      }
+    } else {
+      engineBanner.classList.remove('ai-active');
+      engineStatusText.textContent = 'Local Rule Engine Active';
+      engineActionBtn.textContent = 'Activate Gemini AI';
+      if (aiAnalysisCard) aiAnalysisCard.style.display = 'none';
+      if (btnAnalyzeImg) btnAnalyzeImg.style.display = 'none';
+    }
+  }
+
+  // API Calls to Google Gemini
+  async function callGeminiAnalysis(cropName, temp, hum, days) {
+    if (!apiKey) return null;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+    const prompt = `You are a post-harvest agricultural specialist. Analyze these storage conditions:
+Crop Type: ${cropName}
+Storage Temperature: ${temp}°C
+Relative Humidity: ${hum}%
+Days Since Harvest: ${days} days
+
+Calculate the spoilage risk percentage (0 to 100), estimated remaining shelf life in days, primary risk factor, a short 1-line recommendation, scientific rationale behind the risk, and 3 actionable steps to reduce risk.
+Respond strictly in JSON format matching this schema:
+{
+  "risk": number,
+  "shelfLife": number,
+  "riskFactor": "string",
+  "recommendation": "string",
+  "scientificBasis": "string",
+  "actionSteps": ["string", "string", "string"]
+}`;
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!response.ok) throw new Error("API call failed");
+      const data = await response.json();
+      const text = data.candidates[0].content.parts[0].text;
+      return JSON.parse(text);
+    } catch (e) {
+      console.error("Gemini API error:", e);
+      return null;
+    }
+  }
+
+  async function callGeminiImageAnalysis(base64Data, mimeType, cropName) {
+    if (!apiKey) return null;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+    const prompt = `Analyze this photo of ${cropName || 'agricultural produce'} for signs of post-harvest spoilage, bruising, mold, insect damage, or decay.
+Determine:
+1. Spoilage status (healthy, early decay, moderate decay, severely spoiled).
+2. Estimated remaining shelf life under standard conditions.
+3. Observations & visible symptoms (spots, mold, texture loss).
+4. Recommendations to salvage or store properly.
+Respond strictly in JSON format matching this schema:
+{
+  "status": "string",
+  "shelfLifeEstimate": "string",
+  "symptoms": ["string"],
+  "recommendations": ["string"]
+}`;
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      if (!response.ok) throw new Error("API call failed");
+      const data = await response.json();
+      const text = data.candidates[0].content.parts[0].text;
+      return JSON.parse(text);
+    } catch (e) {
+      console.error("Gemini Image API error:", e);
+      return null;
+    }
+  }
+
+  // Core computation & render
+  function computeLocal() {
     const crop = crops[cropEl.value];
     const temp = parseFloat(tempEl.value);
     const hum = parseFloat(humEl.value);
     const days = parseFloat(daysEl.value);
 
-    tempVal.textContent = temp + '°C';
-    humVal.textContent = hum + '%';
-    daysVal.textContent = days + (days===1?' day':' days');
+    // Update screen readers dynamic attributes
+    if (tempEl) tempEl.setAttribute('aria-valuenow', temp);
+    if (humEl) humEl.setAttribute('aria-valuenow', hum);
+    if (daysEl) daysEl.setAttribute('aria-valuenow', days);
+
+    if (tempVal) tempVal.textContent = temp + '°C';
+    if (humVal) humVal.textContent = hum + '%';
+    if (daysVal) daysVal.textContent = days + (days===1?' day':' days');
 
     const tempDev = deviation(temp, crop.idealTemp);
     const humDev = deviation(hum, crop.idealHum);
 
-    // weighted risk model (0-100)
+    // local rule-based risk model (0-100)
     let risk = 0;
     risk += tempDev * 4.2 * crop.tempSens;
     risk += humDev * 1.6 * crop.humSens;
@@ -629,8 +950,11 @@
     // shelf life estimate: reduces from baseLife as risk climbs
     const remaining = Math.max(0, Math.round(crop.baseLife * (1 - risk/130) - days));
 
-    // update UI
-    riskPct.textContent = Math.round(risk) + '%';
+    renderUI(risk, remaining, dominant, crop, null);
+  }
+
+  function renderUI(risk, remaining, dominant, crop, aiData) {
+    if (riskPct) riskPct.textContent = Math.round(risk) + '%';
 
     let tagClass, tagText, arcColor;
     if(risk < 33){
@@ -640,35 +964,285 @@
     } else {
       tagClass='tag-high'; tagText='High risk — move now'; arcColor='#a8462f';
     }
-    riskTag.className = 'gauge-tag ' + tagClass;
-    riskTag.textContent = tagText;
+    if (riskTag) {
+      riskTag.className = 'gauge-tag ' + tagClass;
+      riskTag.textContent = tagText;
+    }
 
-    shelfLife.textContent = remaining + (remaining===1?' day':' days') + ' remaining';
-    riskFactor.textContent = dominant;
+    if (shelfLife) {
+      if (typeof remaining === 'number') {
+        shelfLife.textContent = remaining + (remaining===1?' day':' days') + ' remaining';
+      } else {
+        shelfLife.textContent = remaining; // string from AI
+      }
+    }
+    if (riskFactor) riskFactor.textContent = dominant;
 
     let rec = '';
-    if(risk < 33){
-      rec = `${crop.name} is holding well under current conditions. No action needed — recheck in a day or two.`;
-    } else if(risk < 66){
-      rec = `${crop.name} is drifting from ideal storage conditions. Adjust ${dominant.toLowerCase()} if possible, and prioritize selling or moving this batch within the next few days.`;
+    if (aiData && aiData.recommendation) {
+      rec = aiData.recommendation;
     } else {
-      rec = `${crop.name} is at high spoilage risk. Move to market or cold storage as soon as possible — every extra day at these conditions accelerates loss.`;
+      if(risk < 33){
+        rec = `${crop.name} is holding well under current conditions. No action needed — recheck in a day or two.`;
+      } else if(risk < 66){
+        rec = `${crop.name} is drifting from ideal storage conditions. Adjust ${dominant.toLowerCase()} if possible, and prioritize selling or moving this batch within the next few days.`;
+      } else {
+        rec = `${crop.name} is at high spoilage risk. Move to market or cold storage as soon as possible — every extra day at these conditions accelerates loss.`;
+      }
     }
-    recommendation.textContent = rec;
+    if (recommendation) recommendation.textContent = rec;
 
     // gauge arc: 0-100 -> 0 to full arc length (~301)
     const arcLen = 301;
     const offset = arcLen - (risk/100)*arcLen;
-    gaugeArc.style.stroke = arcColor;
-    gaugeArc.setAttribute('stroke-dashoffset', offset);
+    if (gaugeArc) {
+      gaugeArc.style.stroke = arcColor;
+      gaugeArc.setAttribute('stroke-dashoffset', offset);
+    }
 
     // needle: -90deg (0%) to +90deg (100%)
     const angle = -90 + (risk/100)*180;
-    gaugeNeedle.setAttribute('transform', `rotate(${angle} 110 116)`);
+    if (gaugeNeedle) {
+      gaugeNeedle.setAttribute('transform', `rotate(${angle} 110 116)`);
+    }
+
+    // Render Gemini Scientific Details
+    if (aiData && aiAnalysisCard && aiAnalysisText) {
+      aiAnalysisCard.style.display = 'block';
+      let stepsHtml = '';
+      if (aiData.actionSteps) {
+        stepsHtml = '<ul>' + aiData.actionSteps.map(step => `<li>${step}</li>`).join('') + '</ul>';
+      }
+      aiAnalysisText.innerHTML = `
+        <p><strong>Rationale:</strong> ${aiData.scientificBasis || ''}</p>
+        <p style="margin-top:8px;"><strong>Actions to take:</strong></p>
+        ${stepsHtml}
+      `;
+    } else if (aiAnalysisCard) {
+      aiAnalysisCard.style.display = 'none';
+    }
   }
 
-  [cropEl, tempEl, humEl, daysEl].forEach(el => el.addEventListener('input', compute));
-  compute();
+  // Master debounced computation
+  const compute = async () => {
+    // 1. Run local calculation immediately for feedback fluidness
+    computeLocal();
+
+    // 2. Query AI if key is set
+    if (apiKey && aiAnalysisCard && aiAnalysisText) {
+      const crop = crops[cropEl.value];
+      const temp = parseFloat(tempEl.value);
+      const hum = parseFloat(humEl.value);
+      const days = parseFloat(daysEl.value);
+
+      aiAnalysisCard.style.display = 'block';
+      aiAnalysisText.innerHTML = '<p style="color:var(--gold-bright); font-style:italic;">🤖 Requesting scientific analysis from Gemini AI...</p>';
+
+      const aiData = await callGeminiAnalysis(crop.name, temp, hum, days);
+      if (aiData) {
+        renderUI(aiData.risk ?? 50, aiData.shelfLife ?? 0, aiData.riskFactor || 'AI assessment', crop, aiData);
+      } else {
+        // failed fallback gracefully
+        aiAnalysisText.innerHTML = '<p style="color:var(--rust);">⚠️ Gemini AI analysis failed. Displaying local rule fallback.</p>';
+      }
+    }
+  };
+
+  const debouncedCompute = debounce(compute, 300);
+
+  // Settings Actions
+  if (settingsOpen) {
+    settingsOpen.addEventListener('click', () => {
+      if (settingsModal) {
+        settingsModal.classList.add('active');
+        settingsModal.setAttribute('aria-hidden', 'false');
+      }
+    });
+  }
+
+  const closeModal = () => {
+    if (settingsModal) {
+      settingsModal.classList.remove('active');
+      settingsModal.setAttribute('aria-hidden', 'true');
+    }
+  };
+  if (modalClose) modalClose.addEventListener('click', closeModal);
+  if (settingsModal) {
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeModal();
+    });
+  }
+
+  if (btnSaveKey) {
+    btnSaveKey.addEventListener('click', () => {
+      if (apiKeyInput) {
+        apiKey = apiKeyInput.value.trim();
+        if (apiKey && typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem('agrisense_gemini_key', apiKey);
+        }
+      }
+      updateApiStateUI();
+      closeModal();
+      compute();
+    });
+  }
+
+  if (btnClearKey) {
+    btnClearKey.addEventListener('click', () => {
+      apiKey = '';
+      if (apiKeyInput) apiKeyInput.value = '';
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.removeItem('agrisense_gemini_key');
+      }
+      updateApiStateUI();
+      closeModal();
+      compute();
+    });
+  }
+
+  if (engineActionBtn) {
+    engineActionBtn.addEventListener('click', () => {
+      if (settingsOpen) settingsOpen.click();
+    });
+  }
+
+  // Image Upload Handling
+  if (uploadZone) {
+    uploadZone.addEventListener('click', () => {
+      if (fileInput) fileInput.click();
+    });
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        handleImage(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        handleImage(fileInput.files[0]);
+      }
+    });
+  }
+
+  function handleImage(file) {
+    if (!file.type.startsWith('image/')) {
+      if (typeof window !== 'undefined' && window.alert) {
+        window.alert('Please upload an image file.');
+      } else {
+        console.error('Uploaded file is not an image');
+      }
+      return;
+    }
+    if (fileNameText) fileNameText.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      if (previewImg) previewImg.src = e.target.result;
+      if (previewWrap) previewWrap.style.display = 'block';
+      if (uploadZone) uploadZone.style.display = 'none';
+
+      // base64 parsing
+      const parts = e.target.result.split(';base64,');
+      uploadedImageMimeType = parts[0].split(':')[1];
+      uploadedImageBase64 = parts[1];
+
+      if (apiKey && btnAnalyzeImg) {
+        btnAnalyzeImg.style.display = 'block';
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  if (btnRemoveImg) {
+    btnRemoveImg.addEventListener('click', () => {
+      uploadedImageBase64 = null;
+      uploadedImageMimeType = null;
+      if (fileInput) fileInput.value = '';
+      if (previewImg) previewImg.src = '';
+      if (previewWrap) previewWrap.style.display = 'none';
+      if (uploadZone) uploadZone.style.display = 'block';
+      if (aiAnalysisCard) aiAnalysisCard.style.display = 'none';
+      compute();
+    });
+  }
+
+  if (btnAnalyzeImg) {
+    btnAnalyzeImg.addEventListener('click', async () => {
+      if (!apiKey || !uploadedImageBase64) return;
+      const cropName = crops[cropEl.value].name;
+
+      btnAnalyzeImg.disabled = true;
+      btnAnalyzeImg.textContent = 'Analyzing Photo with Gemini...';
+      if (aiAnalysisCard) aiAnalysisCard.style.display = 'block';
+      if (aiAnalysisText) aiAnalysisText.innerHTML = '<p style="color:var(--gold-bright); font-style:italic;">🤖 Gemini AI is examining the image. Checking for decay, spots, and decay symptoms...</p>';
+
+      const analysis = await callGeminiImageAnalysis(uploadedImageBase64, uploadedImageMimeType, cropName);
+
+      btnAnalyzeImg.disabled = false;
+      btnAnalyzeImg.textContent = 'Analyze Crop with Gemini AI';
+
+      if (analysis && aiAnalysisText) {
+        let symsHtml = '';
+        if (analysis.symptoms && analysis.symptoms.length) {
+          symsHtml = '<p style="margin-top:8px;"><strong>Symptoms Detected:</strong></p><ul>' + analysis.symptoms.map(s => `<li>${s}</li>`).join('') + '</ul>';
+        }
+        let recsHtml = '';
+        if (analysis.recommendations && analysis.recommendations.length) {
+          recsHtml = '<p style="margin-top:8px;"><strong>AI Action Recommendations:</strong></p><ul>' + analysis.recommendations.map(r => `<li>${r}</li>`).join('') + '</ul>';
+        }
+
+        // override gauge results based on visual diagnosis
+        let computedRisk = 15;
+        if (analysis.status.toLowerCase().includes('severely') || analysis.status.toLowerCase().includes('high')) {
+          computedRisk = 90;
+        } else if (analysis.status.toLowerCase().includes('moderate') || analysis.status.toLowerCase().includes('decay')) {
+          computedRisk = 65;
+        } else if (analysis.status.toLowerCase().includes('early')) {
+          computedRisk = 40;
+        }
+
+        renderUI(computedRisk, analysis.shelfLifeEstimate || 'Unknown', 'Visual Spoilage symptoms', crops[cropEl.value], null);
+
+        if (aiAnalysisCard) aiAnalysisCard.style.display = 'block';
+        aiAnalysisText.innerHTML = `
+          <p><strong>Visual Crop Health:</strong> <span style="text-transform: capitalize; font-weight:bold;">${analysis.status}</span></p>
+          <p><strong>Remaining Shelf Life:</strong> ${analysis.shelfLifeEstimate}</p>
+          ${symsHtml}
+          ${recsHtml}
+        `;
+      } else if (aiAnalysisText) {
+        aiAnalysisText.innerHTML = '<p style="color:var(--rust);">⚠️ Gemini Image Analysis failed. Please try again.</p>';
+      }
+    });
+  }
+
+  // Attach event listeners to sliders (using debounced compute)
+  [cropEl, tempEl, humEl, daysEl].forEach(el => {
+    if (el) {
+      el.addEventListener('input', () => {
+        // immediate local calculation for visual response
+        computeLocal();
+        // debounced AI calculation
+        debouncedCompute();
+      });
+    }
+  });
+
+  updateApiStateUI();
+  computeLocal(); // initial calculation immediately
 })();
 </script>
 
